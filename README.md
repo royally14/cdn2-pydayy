@@ -1,1 +1,1 @@
-# feri
+cdn2.pydayy.com
