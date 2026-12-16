@@ -199,7 +199,7 @@ const list = document.getElementById("list");
 function getVideoUrl(videoId, videoHost){
   switch(videoHost){
     case "quax":
-      return "https://qu.ax/" + videoId + ".mp4";
+      return "https://qu.ax/x/" + videoId + ".mp4";   // ← yang benar
     case "aceimg":
       return "https://cdn.aceimg.com/" + videoId + ".mp4";
     default: // videy
@@ -207,38 +207,8 @@ function getVideoUrl(videoId, videoHost){
   }
 }
 
-/* ===================== SET VIDEO OTOMATIS ===================== */
-// URL website cukup ?id=VIDEO_ID.
-// Untuk ID yang ada di daftar, gunakan hosting yang sudah diketahui.
-// Untuk ID baru, coba Videy, Qu.ax, lalu Aceimg secara berurutan.
-const knownVideo = videos.find(v => v.id === id);
-const sourceHosts = knownVideo
-  ? [knownVideo.host]
-  : ["videy", "quax", "aceimg"];
-
-let sourceIndex = 0;
-
-function loadCurrentSource(){
-  if(sourceIndex >= sourceHosts.length){
-    console.error("Video tidak ditemukan pada sumber hosting yang dicoba.");
-    video.removeAttribute("src");
-    video.load();
-    return;
-  }
-
-  const currentHost = sourceHosts[sourceIndex];
-  video.src = getVideoUrl(id, currentHost);
-  video.load();
-}
-
-video.addEventListener("error", function(){
-  if(sourceIndex < sourceHosts.length - 1){
-    sourceIndex++;
-    loadCurrentSource();
-  }
-});
-
-loadCurrentSource();
+/* ===================== SET VIDEO (dari parameter, bukan list) ===================== */
+video.src = getVideoUrl(id, host);
 
 /* ===================== CHANNEL INFO ===================== */
 mainChannel.innerHTML = `
@@ -325,7 +295,11 @@ function render(){
     `;
 
     div.onclick = () => {
-      location.search = "?id=" + encodeURIComponent(v.id);
+      let url = "?id=" + encodeURIComponent(v.id);
+      if(v.host && v.host !== "videy"){
+        url += "&host=" + encodeURIComponent(v.host);
+      }
+      location.search = url;
     };
 
     list.appendChild(div);
